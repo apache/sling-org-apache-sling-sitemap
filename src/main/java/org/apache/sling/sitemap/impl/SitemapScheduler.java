@@ -22,6 +22,7 @@ import org.apache.sling.api.resource.LoginException;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
+import org.apache.sling.api.resource.path.Path;
 import org.apache.sling.api.resource.path.PathSet;
 import org.apache.sling.commons.scheduler.Scheduler;
 import org.apache.sling.event.jobs.Job;
@@ -55,6 +56,8 @@ import static org.apache.sling.sitemap.SitemapUtil.findSitemapRoots;
 )
 @Designate(ocd = SitemapScheduler.Configuration.class, factory = true)
 public class SitemapScheduler implements Runnable {
+
+    private static final PathSet SINGLE_EMPTY_PATH = PathSet.fromPaths(new Path(""));
 
     @ObjectClassDefinition(name = "Apache Sling Sitemap - Scheduler")
     @interface Configuration {
@@ -206,6 +209,12 @@ public class SitemapScheduler implements Runnable {
         if (includePaths != null && includePaths.matches(sitemapRoot.getPath()) == null) {
             log.debug("Sitemap root is not included: {}", sitemapRoot.getPath());
             return true;
+        }
+
+        // SLING-11451 verify if simple empty entry got stored in exclude list
+        if (SINGLE_EMPTY_PATH.equals(excludePaths)) {
+            log.debug("Sitemap root is not excluded, since config entry is empty: {}", sitemapRoot.getPath());
+            return false;
         }
 
         // verify if the sitemapRoot is not excluded
