@@ -261,6 +261,17 @@ class SitemapSchedulerTest {
     }
 
     @Test
+    void testExcludedPathsWithEmptyEntryAllowsAnyPaths() {
+        // given
+        context.registerInjectActivateService(subject, "excludePaths", "");
+
+        // when, then
+        assertFalse(subject.isExcluded(rootEn));
+        assertFalse(subject.isExcluded(rootEnContent));
+        assertFalse(subject.isExcluded(rootDe));
+    }
+
+    @Test
     void testNothingScheduledForExcludedSitemapRoot() {
         // given
         context.registerInjectActivateService(subject, "excludePaths", "glob:/content/site/en**");
